@@ -93,17 +93,17 @@ For each attention head with dimension $d_h=D/h$,
 
 $$Q=ZW_Q,\quad K=ZW_K,\quad V=ZW_V,$$
 
-$$\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_h}}\right)V.$$
+$$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_h}}\right)V.$$
 
-$$\operatorname{MHA}(Z)=\operatorname{Concat}(A_1,\ldots,A_h)W_O.$$
+$$\mathrm{MHA}(Z)=\mathrm{Concat}(A_1,\ldots,A_h)W_O.$$
 
 The feed-forward network acts independently on each token:
 
-$$\operatorname{FFN}(z)=W_2\operatorname{ReLU}(W_1z+b_1)+b_2.$$
+$$\mathrm{FFN}(z)=W_2\mathrm{ReLU}(W_1z+b_1)+b_2.$$
 
 The post-normalization encoder used in cell 13 computes
 
-$$U=\operatorname{LN}(Z+\operatorname{MHA}(Z)),\qquad Z'=\operatorname{LN}(U+\operatorname{FFN}(U)).$$
+$$U=\mathrm{LN}(Z+\mathrm{MHA}(Z)),\qquad Z'=\mathrm{LN}(U+\mathrm{FFN}(U)).$$
 
 The following embedding is the actual single-variable version from the notebook. Its token count is one, so attention has no other variable token to attend to.
 
@@ -432,7 +432,7 @@ Pooling reduces spatial dimensions without introducing trainable weights.
 
 #### 5.4 Flatten, dense layers and sigmoid
 
-Flattening maps $F\in\mathbb{R}^{h\times w\times c}$ to $f\in\mathbb{R}^{hwc}$. Dense layers compute $h=\operatorname{ReLU}(Wf+b)$, followed by batch normalization. The final scalar logit $z=w^Th+b$ is transformed by
+Flattening maps $F\in\mathbb{R}^{h\times w\times c}$ to $f\in\mathbb{R}^{hwc}$. Dense layers compute $h=\mathrm{ReLU}(Wf+b)$, followed by batch normalization. The final scalar logit $z=w^Th+b$ is transformed by
 
 $$\hat p=\sigma(z)=\frac{1}{1+e^{-z}}.$$
 
