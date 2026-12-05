@@ -5,6 +5,8 @@ This repository documents two deep-learning coursework experiments: exchange-rat
 ## Contents
 
 - [Q1 — Forecasting results and implementation](#q1--forecasting-results-and-implementation)
+  - [Complete four-horizon report results](#11-complete-four-horizon-results-from-the-coursework-report)
+  - [Additional saved notebook outputs](#12-additional-saved-notebook-outputs)
 - [Q2 — Chest X-ray classification](#q2--chest-x-ray-classification)
 - [Q2 results and interpretation](#q2-results-and-interpretation)
 - [Reproducibility and limitations](#reproducibility-and-limitations)
@@ -13,6 +15,212 @@ This repository documents two deep-learning coursework experiments: exchange-rat
 ## Q1 — Forecasting results and implementation
 
 ### 1. Training curves and predictions
+
+### 1.1 Complete four-horizon results from the coursework report
+
+The original report (*Erfan-yavai-report-4013674.pdf*, PDF pp. 2–10) documents Transformer and iTransformer experiments on `exchange_rate.txt` for forecast horizons **96, 192, 336 and 720 steps**. The report figures are reproduced below as local PNG assets, at their original embedded resolution (the vector lookback chart is rendered at 216 dpi). These are historical results from the supplied report, not newly executed experiments. The table values are transcribed exactly; plotted endpoints are not substituted for them.
+
+The standard Transformer plots explicitly label their horizons. The iTransformer prediction panels on PDF p. 7 are assigned in the order stated in its caption (top-left, top-right, bottom-left, bottom-right). The loss panels on p. 6 and the $R^2$ panels on p. 7 do not individually identify their horizons; their placement below follows the same row-major order as the report's four-horizon presentation. That assignment is an inference rather than independently verified run metadata.
+
+#### Reported model settings and MSE
+
+| Setting | Transformer (p. 3) | iTransformer (p. 6) |
+|---|---|---|
+| Epochs | 40 | 40 |
+| Learning rate | 0.0001 | 0.001 |
+| Attention heads | 4 | 2 |
+| Encoder layers (`num_layers`) | 4 | 3 |
+| `d_model` | 64 | Not explicitly stated in the table |
+| `ff_dim` | Not stated | 64 |
+| `d_ff` | Not stated | 512 |
+| Batch size | 64 | Not stated in the table |
+| Evaluation protocol | Reported holdout | Reported five-fold validation |
+
+| Forecast horizon | Transformer train MSE | Transformer test MSE | iTransformer train MSE | iTransformer test MSE |
+|---:|---:|---:|---:|---:|
+| 96 | 0.00288 | 0.037425 | 0.0016 | 0.0068 |
+| 192 | 0.004030 | 0.042756 | 0.0046 | 0.0070 |
+| 336 | 0.00512 | 0.029981 | 0.0042 | 0.0067 |
+| 720 | 0.0077 | 0.057551 | 0.0031 | 0.0062 |
+
+The reported iTransformer test MSE is numerically lower at each horizon. Its values range from 0.0062 to 0.0070, whereas the reported Transformer values range from 0.029981 to 0.057551. These comparisons are descriptive: the report uses different hyperparameters and evaluation protocols, and some plotted training endpoints differ from the table entries (notably the 96-step iTransformer panel). The report does not establish a common aggregation rule for the tables and curves. The original notebook also contains implementation and data-partitioning limitations discussed in the following sections, so this evidence does not establish a controlled architecture-only improvement.
+
+#### Dataset overview
+
+The report lists flattened training and test shapes of `(42492,)` and `(18212,)` (PDF p. 2), summing to 60,704 scalar values. These correspond numerically to a roughly 70:30 split of 7,588 eight-variable observations, but the report's prose gives inconsistent percentages (90% training and 30% testing). The split is described using the saved counts rather than silently correcting the prose or assuming the exact partition order.
+
+![Q1 report — exchange-rate data visualization (PDF p. 2).](assets/q1_report/exchange_rate_data.png)
+
+*Q1 report — exchange-rate data visualization (PDF p. 2).*
+
+![Q1 report — normalized data preview (PDF p. 2).](assets/q1_report/exchange_rate_preview.png)
+
+*Q1 report — normalized data preview (PDF p. 2).*
+
+#### Horizon 96: complete experimental figures
+
+**Reported MSE:** Transformer — train 0.00288, test 0.037425; iTransformer — train 0.0016, test 0.0068. The five panels below retain the original graph axes and legends. The horizontal axis in the prediction plots is the plotted sample/time-step index; its displayed extent is not the forecast horizon itself.
+
+![Transformer — training and test MSE, H = 96 (PDF p. 3).](assets/q1_report/transformer_loss_h96.png)
+
+*Transformer — training and test MSE, H = 96 (PDF p. 3).*
+
+![Transformer — actual and predicted test values, H = 96 (PDF p. 3).](assets/q1_report/transformer_prediction_h96.png)
+
+*Transformer — actual and predicted test values, H = 96 (PDF p. 3).*
+
+![iTransformer — average training and evaluation loss across folds, H = 96 (inferred panel order; PDF p. 6).](assets/q1_report/itransformer_loss_h96.png)
+
+*iTransformer — average training and evaluation loss across folds, H = 96 (inferred panel order; PDF p. 6).*
+
+![iTransformer — actual and predicted normalized values, H = 96 (report caption; PDF p. 7).](assets/q1_report/itransformer_prediction_h96.png)
+
+*iTransformer — actual and predicted normalized values, H = 96 (report caption; PDF p. 7).*
+
+![iTransformer — training and evaluation R² over epochs, H = 96 (inferred panel order; PDF p. 7).](assets/q1_report/itransformer_r2_h96.png)
+
+*iTransformer — training and evaluation R² over epochs, H = 96 (inferred panel order; PDF p. 7).*
+
+The standard Transformer loss falls rapidly, followed by slower reduction in both curves. The displayed prediction follows several oscillations, although differences remain at peaks and troughs. The iTransformer prediction panel follows the broad trend but underestimates parts of the high-value region. The inferred 96-step fold-loss panel stabilizes after the initial epochs; its plotted train endpoint does not match the reported 0.0016 table entry. In the corresponding inferred $R^2$ panel, the training curve approaches one while the evaluation curve fluctuates at lower values. This gap warrants attention to generalization and validation design; exact epoch-level values are not available from the plotted image alone.
+
+#### Horizon 192: complete experimental figures
+
+**Reported MSE:** Transformer — train 0.004030, test 0.042756; iTransformer — train 0.0046, test 0.0070. The five panels below retain the original graph axes and legends. The horizontal axis in the prediction plots is the plotted sample/time-step index; its displayed extent is not the forecast horizon itself.
+
+![Transformer — training and test MSE, H = 192 (PDF p. 3).](assets/q1_report/transformer_loss_h192.png)
+
+*Transformer — training and test MSE, H = 192 (PDF p. 3).*
+
+![Transformer — actual and predicted test values, H = 192 (PDF p. 3).](assets/q1_report/transformer_prediction_h192.png)
+
+*Transformer — actual and predicted test values, H = 192 (PDF p. 3).*
+
+![iTransformer — average training and evaluation loss across folds, H = 192 (inferred panel order; PDF p. 6).](assets/q1_report/itransformer_loss_h192.png)
+
+*iTransformer — average training and evaluation loss across folds, H = 192 (inferred panel order; PDF p. 6).*
+
+![iTransformer — actual and predicted normalized values, H = 192 (report caption; PDF p. 7).](assets/q1_report/itransformer_prediction_h192.png)
+
+*iTransformer — actual and predicted normalized values, H = 192 (report caption; PDF p. 7).*
+
+![iTransformer — training and evaluation R² over epochs, H = 192 (inferred panel order; PDF p. 7).](assets/q1_report/itransformer_r2_h192.png)
+
+*iTransformer — training and evaluation R² over epochs, H = 192 (inferred panel order; PDF p. 7).*
+
+The standard Transformer test-loss curve shows more late-epoch fluctuation than the 96-step curve. The displayed predicted sequence reproduces several local oscillations. In the iTransformer panels, the prediction captures the broad rise and subsequent decline, with deviations near the high plateau and late low-value region. In the corresponding inferred $R^2$ panel, the training curve approaches one while the evaluation curve fluctuates at lower values. This gap warrants attention to generalization and validation design; exact epoch-level values are not available from the plotted image alone.
+
+#### Horizon 336: complete experimental figures
+
+**Reported MSE:** Transformer — train 0.00512, test 0.029981; iTransformer — train 0.0042, test 0.0067. The five panels below retain the original graph axes and legends. The horizontal axis in the prediction plots is the plotted sample/time-step index; its displayed extent is not the forecast horizon itself.
+
+![Transformer — training and test MSE, H = 336 (PDF p. 3).](assets/q1_report/transformer_loss_h336.png)
+
+*Transformer — training and test MSE, H = 336 (PDF p. 3).*
+
+![Transformer — actual and predicted test values, H = 336 (PDF p. 4).](assets/q1_report/transformer_prediction_h336.png)
+
+*Transformer — actual and predicted test values, H = 336 (PDF p. 4).*
+
+![iTransformer — average training and evaluation loss across folds, H = 336 (inferred panel order; PDF p. 6).](assets/q1_report/itransformer_loss_h336.png)
+
+*iTransformer — average training and evaluation loss across folds, H = 336 (inferred panel order; PDF p. 6).*
+
+![iTransformer — actual and predicted normalized values, H = 336 (report caption; PDF p. 7).](assets/q1_report/itransformer_prediction_h336.png)
+
+*iTransformer — actual and predicted normalized values, H = 336 (report caption; PDF p. 7).*
+
+![iTransformer — training and evaluation R² over epochs, H = 336 (inferred panel order; PDF p. 7).](assets/q1_report/itransformer_r2_h336.png)
+
+*iTransformer — training and evaluation R² over epochs, H = 336 (inferred panel order; PDF p. 7).*
+
+The standard Transformer has its lowest tabulated test MSE among the four horizons. Its loss curves decline relatively smoothly, and the plotted prediction follows much of the displayed oscillatory pattern. The iTransformer prediction follows the long trend but underestimates parts of the high-value region; the tabulated test MSE is 0.0067. In the corresponding inferred $R^2$ panel, the training curve approaches one while the evaluation curve fluctuates at lower values. This gap warrants attention to generalization and validation design; exact epoch-level values are not available from the plotted image alone.
+
+#### Horizon 720: complete experimental figures
+
+**Reported MSE:** Transformer — train 0.0077, test 0.057551; iTransformer — train 0.0031, test 0.0062. The five panels below retain the original graph axes and legends. The horizontal axis in the prediction plots is the plotted sample/time-step index; its displayed extent is not the forecast horizon itself.
+
+![Transformer — training and test MSE, H = 720 (PDF p. 3).](assets/q1_report/transformer_loss_h720.png)
+
+*Transformer — training and test MSE, H = 720 (PDF p. 3).*
+
+![Transformer — actual and predicted test values, H = 720 (PDF p. 4).](assets/q1_report/transformer_prediction_h720.png)
+
+*Transformer — actual and predicted test values, H = 720 (PDF p. 4).*
+
+![iTransformer — average training and evaluation loss across folds, H = 720 (inferred panel order; PDF p. 6).](assets/q1_report/itransformer_loss_h720.png)
+
+*iTransformer — average training and evaluation loss across folds, H = 720 (inferred panel order; PDF p. 6).*
+
+![iTransformer — actual and predicted normalized values, H = 720 (report caption; PDF p. 7).](assets/q1_report/itransformer_prediction_h720.png)
+
+*iTransformer — actual and predicted normalized values, H = 720 (report caption; PDF p. 7).*
+
+![iTransformer — training and evaluation R² over epochs, H = 720 (inferred panel order; PDF p. 7).](assets/q1_report/itransformer_r2_h720.png)
+
+*iTransformer — training and evaluation R² over epochs, H = 720 (inferred panel order; PDF p. 7).*
+
+The standard Transformer has its highest tabulated test MSE at this horizon, and its displayed forecast departs from several actual peaks and troughs. The iTransformer prediction panel follows the broad rise and fall but smooths some local excursions and misses the isolated high spike. The report lists 0.0062 test MSE for this horizon; this is not evidence that longer forecasting is intrinsically easier. In the corresponding inferred $R^2$ panel, the training curve approaches one while the evaluation curve fluctuates at lower values. This gap warrants attention to generalization and validation design; exact epoch-level values are not available from the plotted image alone.
+
+#### Lookback-length sensitivity at fixed H = 96
+
+The report varies the input history $L$ over 48, 96, 192, 336 and 720 steps, while holding the forecast horizon at 96 (PDF p. 4).
+
+![Transformer — reported MSE versus lookback length, H = 96 (PDF p. 4).](assets/q1_report/transformer_lookback_h96.png)
+
+*Transformer — reported MSE versus lookback length, H = 96 (PDF p. 4).*
+
+MSE decreases overall with longer input history, although the trend is not monotonic: it increases between lookbacks 192 and 336, and is lowest at 720 among the tested values. The report provides the plot rather than an exact numerical table; no digitized values are presented as measured results.
+
+#### Initial 20-epoch iTransformer experiment
+
+The report also documents an initial embedding experiment before the four-horizon comparison (PDF p. 5). The plot and selected saved log values below are separate from the 40-epoch horizon table; the horizon is not explicitly identified for this initial run.
+
+![Initial iTransformer — training and test loss over 20 epochs (PDF p. 5).](assets/q1_report/itransformer_initial_loss.png)
+
+*Initial iTransformer — training and test loss over 20 epochs (PDF p. 5).*
+
+| Epoch | Train MSE | Test MSE |
+|---:|---:|---:|
+| 13 | 0.0035 | 0.0025 |
+| 14 | 0.0031 | 0.0026 |
+| 15 | 0.0028 | 0.0019 |
+| 16 | 0.0026 | 0.0018 |
+| 17 | 0.0025 | 0.0016 |
+| 18 | 0.0024 | 0.0016 |
+| 19 | 0.0023 | 0.0015 |
+| 20 | 0.0021 | 0.0017 |
+
+Both losses decrease over this interval, with the lowest listed test MSE at epoch 19. The small increase at epoch 20 shows that lower training error does not guarantee lower evaluation error.
+
+#### Five-fold evaluation and reduced training data
+
+The report presents two five-fold $R^2$ tables (PDF pp. 8–9). The first is associated with `seq_length = 100` and `pred_length = 336` in the report; the second is associated with using 20% of training data. The notebook's reduced-data experiment predicts a scalar target, as discussed in Section 4, so the two reported means must not be interpreted as a controlled full-horizon comparison without further verification.
+
+![Original report — five-fold cross-validation code excerpt (PDF p. 8).](assets/q1_report/kfold_code.png)
+
+*Original report — five-fold cross-validation code excerpt (PDF p. 8).*
+
+| Fold | Full-data R² (reported) | 20%-training R² (reported) |
+|---:|---:|---:|
+| 1 | 0.9953 | 0.6767 |
+| 2 | 0.9963 | 0.5581 |
+| 3 | 0.9829 | 0.6346 |
+| 4 | 0.9971 | 0.6937 |
+| 5 | 0.9975 | 0.4313 |
+| Reported mean | 0.9938 | 0.5989 |
+
+$R^2$ is the coefficient of determination, not classification accuracy. The report's means are retained exactly, even though the arithmetic mean of the five rounded full-data fold values is approximately 0.99382. Shuffled overlapping windows may cause temporal leakage, so the high scores require chronological reassessment.
+
+#### Architecture comparison in the original report
+
+![Original report — temporal-token Transformer versus variate-token iTransformer (PDF p. 10; illustration attributed to the iTransformer architecture in the report).](assets/q1_report/architecture_comparison.png)
+
+*Original report — temporal-token Transformer versus variate-token iTransformer (PDF p. 10; illustration attributed to the iTransformer architecture in the report).*
+
+This diagram illustrates the inversion of the token axis: standard attention operates over time tokens, whereas the published iTransformer attends over variate tokens. It provides architectural context rather than proof that every stored experiment implements the published architecture. The equations and source code in the subsequent sections distinguish the intended architecture from the actual notebook implementations.
+
+### 1.2 Additional saved notebook outputs
+
 
 The following figures are extracted directly from the saved notebook outputs, without retraining or modifying the reported curves. They represent different experiments; their losses should not be compared as if the data scaling, prediction task and partitioning were identical.
 
@@ -83,11 +291,11 @@ $$
 
 A shared linear projection maps $L$ historical values into $D$ features. Self-attention can then operate across the $C$ variables, and a shared projection from $D$ to $H$ provides the forecast for each variable. The attention matrix changes from $L\times L$ to $C\times C$. This is a conceptual distinction; not all experiments in the notebook implement genuine cross-variable attention.
 
-![Original Transformer versus iTransformer illustration](https://github.com/user-attachments/assets/6cad2778-2dc2-48a4-849b-cf8308fa3502)
+![Original Transformer versus iTransformer illustration](assets/q1_report/architecture_comparison.png)
 
 *Architecture illustration retained from the original README.*
 
-![Original exchange-rate data preview](https://github.com/user-attachments/assets/f513530a-dd10-478a-bc47-86d502394fde)
+![Original exchange-rate data preview](assets/q1_report/exchange_rate_preview.png)
 
 For each attention head with dimension $d_h=D/h$,
 
@@ -600,6 +808,8 @@ The `source/` directory contains unmodified snapshots of relevant original noteb
 Before reporting new results, use patient-level train/validation/test partitions wherever patient identifiers are available, ensure augmented images remain exclusively within the training partition, check duplicates across archives, select hyperparameters on validation data only, and record seeds, model checkpoints, class order and software versions. For Q1, use chronological splits with no overlapping target periods and train-only scaling; a persistence forecast should be included as a baseline. For Q2, both augmentation methods should be re-evaluated with identical preprocessing and architecture. The study is a coursework exercise, not a clinically validated diagnostic tool. Raw radiograph screenshots are not included in the documentation bundle because the original images may contain embedded annotations and their redistribution status is unverified.
 
 ## References
+
+- Yavari, E. *Final Machine Learning Coursework Report*. K. N. Toosi University of Technology, 2025 (supplied report, Q1, PDF pp. 2–10). Original figures and reported numerical results reproduced above.
 
 1. Reshi, A. A., Rustam, F., Mehmood, A., et al. (2021). An Efficient CNN Model for COVID-19 Disease Detection Based on X-Ray Image Classification. *Complexity*, 2021, 6621607. https://doi.org/10.1155/2021/6621607
 2. Liu, Y., Hu, T., Zhang, H., et al. (2024). iTransformer: Inverted Transformers Are Effective for Time Series Forecasting. *ICLR 2024*. https://arxiv.org/abs/2310.06625
